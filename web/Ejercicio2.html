@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ejercicio2</title>
+    <meta name="viewport" content="width=device-witdh, initial-scale=1.0">
+    <style>
+        .contenedor {
+            border: 1px solid black;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .item{
+            flex: 1 1 30%;
+            padding: 1rem;
+            border: 1px solid black;
+        }
+        @media (min-width: 1920px) {
+            .contenedor {
+                flex-direction: row;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="contenedor">
+    <div class="item">Tarjeta 1</div>
+    <div class="item">Tarjeta 2</div>
+    <div class="item">Tarjeta 3</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ejercicio3</title>
+    <style>
+        .contenedor {
+            border: 1px solid black;
+            background-color: orange;
+            padding: 40px;
+            margin: 40px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            font-size: 20px;
+            max-width: 600px;
+        }
+        div {
+            background-image: url("https://pbs.twimg.com/media/EPn2-qmXUAE7e7F.jpg");
+            background-repeat: repeat;
+            background-size: 100px;
+            background-position: center;
+        }
+        @media (max-width: 600px) {
+            .contenedor {
+                background-color: red;
+                font-size: 10px;
+                padding: 20px;
+                margin: 20px;
+            }
+        }
+        .element {
+            background: red;
+            animation:
+                    move-right 5s 0s,   /* Comienza a los 0s (no hay anterior) */
+                    look-up 2.5s 5s,    /* Comienza a los 5s (5 de la anterior) */
+                    move-left 5s 7.5s,  /* Comienza a los 7.5s (5 + 2.5 de la anterior) */
+                    dissapear 2s 9.5s;  /* Comienza a los 9.5s (5 + 2.5 + 2 de la anterior) */
+        }
+
+        @keyframes move-right {
+            from { transform: translateX(0); background-color: red;  }
+            to   { transform: translateX(200px); background-color: blue; }
+        }
+
+        /* -----------------------------
+           2) Mirar hacia arriba (subir)
+           ----------------------------- */
+        @keyframes look-up {
+            from { transform: translateX(200px) translateY(0); background-color: blue;}
+            to   { transform: translateX(200px) translateY(-100px); background-color: green;}
+        }
+
+        /* -----------------------------
+           3) Mover a la izquierda
+           ----------------------------- */
+        @keyframes move-left {
+            from { transform: translateX(200px) translateY(-100px); background-color: green; }
+            to   { transform: translateX(0) translateY(-100px); background-color: pink; }
+        }
+
+        /* -----------------------------
+           4) Desaparecer
+           ----------------------------- */
+        @keyframes disappear {
+            from { opacity: 1; }
+            to   { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+<div class="contenedor">
+    <div>
+        <p>ESTO ES UNA PRUEBA PARA PROBAR LA PRUEBA DEL EJERCICIO 3 DE HTML</p>
+    </div>
+</div>
+<div class="element">Inicio</div>
+</body>
+</html>

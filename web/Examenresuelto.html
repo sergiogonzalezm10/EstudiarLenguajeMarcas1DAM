@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 2: Simulador Cubiletes</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <style>
+
+    </style>
+</head>
+<body>
+
+<h1>Ejercicio 2: Los cubiletes (Modo Pruebas)</h1>
+<h2>Tu Nombre Real</h2>
+
+<div class="caja">
+    <form id="formulario-login">
+        <input type="hidden" id="nom_alum" value="Tu Nombre Real">
+        <input type="hidden" id="num_ejer" value="2">
+
+        <label for="usuario">Usuario:</label>
+        <input type="text" id="usuario" placeholder="Ej: alumno123" required>
+
+        <label for="password">Contraseña:</label>
+        <input type="password" id="password" required>
+
+        <button type="submit" id="btnEnviar">Enviar (Iniciar / Reiniciar Partida)</button>
+    </form>
+</div>
+
+<div class="caja" id="caja-resultados" style="display: none;">
+    <h3>Tablero de Juego</h3>
+
+    <p id="notificacion"></p>
+
+    <div id="zona-juego"></div>
+
+    <div id="zona-ranking" style="display: none;">
+        <h4>Ranking de Ganadores:</h4>
+        <ol id="ranking"></ol>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        // ⚠️ Usamos una API falsa pública para hacer las pruebas desde casa
+        const API_PRUEBA = "https://jsonplaceholder.typicode.com/posts";
+
+        /* =====================================================================
+           PASO 1: LOGIN Y GENERACIÓN DE LOS VASOS
+           ===================================================================== */
+        $("#formulario-login").on("submit", function (e) {
+            e.preventDefault(); // Evitamos recarga
+
+            let nom_alum = $("#nom_alum").val().trim();
+            let num_ejer = $("#num_ejer").val().trim();
+            let usuario = $("#usuario").val().trim();
+            let password = $("#password").val().trim();
+
+            if (usuario === "" || password === "") {
+                alert("Por favor, rellena el usuario y la contraseña.");
+                return;
+            }
+
+            // Limpiamos la interfaz de partidas anteriores
+            $("#zona-juego").empty();
+            $("#ranking").empty();
+            $("#zona-ranking").hide();
+            $("#notificacion").text("Cargando partida...").removeClass();
+            $("#caja-resultados").show();
+
+            let datosLogin = {
+                nom_alum: nom_alum,
+                num_ejer: num_ejer,
+                usuario: usuario,
+                password: password
+            };
+
+            $.ajax({
+                url: API_PRUEBA, // ⚠️ En el examen será: `${API_BASE}/vasos`
+                method: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(datosLogin),
+                dataType: "json"
+            }).done(function (respuesta) {
+
+                // Bloqueamos los inputs de texto
+                $("#usuario, #password").prop("disabled", true);
+                $("#notificacion").text("¡Partida lista! Elige un vaso.").addClass("mensaje-exito");
+
+                // ⚠️ SIMULADOR: Como jsonplaceholder no nos devuelve 'vasos', forzamos a que sean 4.
+                // En el examen quita el "|| 4".
+                let numeroVasos = respuesta.vasos || 4;
+
+                // Creamos los botones dinámicamente con el data-vaso
+                for (let i = 1; i <= numeroVasos; i++) {
+                    $("#zona-juego").append(`
+                            <button type="button" class="btn-vaso" data-vaso="${i}">
+                                Vaso ${i}
+                            </button>
+                        `);
+                }
+
+            }).fail(function () {
+                $("#notificacion").text("Error al conectar con la API.").addClass("mensaje-error");
+            });
+        });
+
+        /* =====================================================================
+           PASO 2: ELEGIR VASO Y VER RESULTADO
+           ===================================================================== */
+        $("#zona-juego").on("click", ".btn-vaso", function () {
+
+            // Bloqueamos botones inmediatamente
+            $(".btn-vaso").prop("disabled", true);
+
+            let vasoElegido = $(this).data("vaso");
+            let usuarioActual = $("#usuario").val();
+
+            let datosJugada = {
+                eleccion: vasoElegido,
+                usuario: usuarioActual
+            };
+
+            $.ajax({
+                url: API_PRUEBA, // ⚠️ En el examen será: `${API_BASE}/jugar`
+                method: "POST",
+                contentType: "application/json",
+                data: JSON.stringify(datosJugada),
+                dataType: "json"
+            }).done(function (respuesta) {
+
+                // =========================================================
+                // ⚠️ INICIO DEL SIMULADOR PARA PRUEBAS LOCALES
+                // =========================================================
+                // Simulamos un 50% de probabilidad de ganar
+                let esGanador = Math.random() > 0.5;
+
+                respuesta.status = esGanador ? "success" : "error";
+                respuesta.message = esGanador
+                    ? `¡Enhorabuena ${usuarioActual}! Has encontrado la bolita en el vaso ${vasoElegido}.`
+                    : `Vaya, el vaso ${vasoElegido} estaba vacío. Fin del juego.`;
+
+                // Simulamos que el servidor nos devuelve el top 3
+                respuesta.ranking = [`1. ${usuarioActual} (Tú)`, "2. Sergio", "3. Profe"];
+                // =========================================================
+                // ⚠️ FIN DEL SIMULADOR (En el examen todo esto te lo dará el profe)
+                // =========================================================
+
+                // Borramos los vasos
+                $("#zona-juego").empty();
+
+                let $notif = $("#notificacion");
+                $notif.removeClass();
+
+                // Estilos de victoria o derrota
+                if (respuesta.status === "success" || respuesta.status === "ok") {
+                    $notif.addClass("mensaje-exito");
+                } else {
+                    $notif.addClass("mensaje-error");
+                }
+
+                $notif.text(respuesta.message);
+
+                // Si hay ranking, lo dibujamos
+                if (respuesta.ranking && Array.isArray(respuesta.ranking)) {
+                    $("#zona-ranking").show();
+                    let $listaRanking = $("#ranking");
+                    $listaRanking.empty();
+
+                    respuesta.ranking.forEach(function(jugador) {
+                        $listaRanking.append(`<li>${jugador}</li>`);
+                    });
+                }
+
+            }).fail(function () {
+                $("#zona-juego").empty();
+                $("#notificacion").text("Error en el servidor al comprobar la jugada.").addClass("mensaje-error");
+            });
+        });
+
+    });
+</script>
+</body>
+</html>
